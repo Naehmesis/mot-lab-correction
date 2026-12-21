@@ -1,0 +1,112 @@
+\chapter{Theoretical Background \& Operating Principles of the MOT}
+For the evaluation of the Release-and-Recapture measurement, it is essential to understand the physical mechanisms of cooling and trapping in a Magneto-Optical Trap (MOT).
+
+\section{Magneto-optical trap}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figures/MOT.png}
+    \caption{Schematic of a MOT. Figure obtained from \cite{Travagnin2020}}
+    \label{fig:MOTschematic}
+\end{figure}
+
+A pair of anti-Helmholtz coils creates an inhomogeneous magnetic quadrupole field with a zero-field in the center of the Magneto-optical trap (MOT).
+Because of the magnetic field, a two-level atom with the ground state $J_{\text{g}} = 0$ and excited state $J_{\text{e}} = 1$ splits into 3 Zeeman substates ($m_{\text{J}}=-1,0,1$) for example.
+The magnetic field varies linearly with the displacement from the field zero ($\Delta E \propto B(z) = b \cdot z$),
+while the Zeeman shift is also linearly proportional to the field strength.
+Proper circular polarization ($\sigma^+$ / $\sigma^-$) of the laser beams ensures that an atom moving away from the center comes closer to the resonance condition of the counter-propagating laser, addressing the specific $m_{J_e} = \pm 1$ substates.
+Therefore, the atoms experience a position-dependent restoring force combined with a velocity-dependent damping force, given by:
+
+\begin{equation}
+\begin{aligned}
+    \vecbold{F} = \hbar \frac{\vecbold{k} \Gamma}{2} & \left[ \frac{s_0}{1 + s_0 + \left[ 2 \left( \Delta - \vecbold{k} \cdot \vecbold{v} - \mu_B g_{J_e} m_{J_e} b z \right) / \Gamma \right]^2} \right. \\
+    & \left. - \frac{s_0}{1 + s_0 + \left[ 2 \left( \Delta + \vecbold{k} \cdot \vecbold{v} + \mu_B g_{J_e} m_{J_e} b z \right) / \Gamma \right]^2} \right] \approx -\beta \vecbold{v} - \vecbold{k} z \, ,
+\end{aligned}
+\end{equation}
+
+This position-dependency of the force is key to trapping the atoms.
+
+\subsection{Cooling Mechanism: Doppler Cooling and Optical Molasses}
+
+While the magnetic field provides the spatial restoring force, the atoms are cooled by six circularly polarized, red-detuned optical molasses beams.
+The laser frequency $\omega_L$ is tuned slightly below the atomic resonance frequency $\omega_0$ ($\Delta = \omega_L - \omega_0 < 0$).
+From the perspective of the atom, it is moving towards one of the laser beams.
+That laser appears blue-shifted closer to resonance from its perspective as a result of the Doppler effect.
+Hence, the laser is red-detuned to drive the $^{52}\text{S}_{1/2} (F = 3) \rightarrow {}^{52}\text{P}_{3/2} (F' = 4)$ cooling transition for $^{85}\text{Rb}$ atoms (see Fig.~\ref{fig:EnergyLevelDiagram}), 
+targeting atoms moving towards the laser.
+A still-standing atom would not absorb this red-detuned light as efficiently.
+
+For a moving atom, the preferentially absorbed photons are always counter-propagating, and then re-emitted and scattered in a random, isotropic direction.
+With each absorption and subsequent spontaneous emission cycle, the atom experiences a momentum kick.
+Over a large number of scattering events, the recoil from the spontaneous emission averages out to zero, while the net force from the directed momentum transfer during absorption acts in the direction of the counter-propagating laser, effectively slowing down the atom.
+This velocity-dependent damping ($\vecbold{F}_{\text{Doppler}} = -\beta \vecbold{v}$) acts viscosely on the atoms, which is why this regime is referred to as optical molasses.
+The lower bound of the temperature achievable via standard Doppler cooling is the Doppler limit (or Doppler temperature $T_D$), arising from the dynamic equilibrium between laser cooling and the heating caused by photon recoil fluctuations:
+\begin{equation}
+    T_D = \frac{\hbar \Gamma}{2 k_B}
+\end{equation}
+Here, $\hbar$ is the reduced Planck constant, $\Gamma$ is the natural linewidth of the atomic transition, and $k_B$ is the Boltzmann constant. For rubidium atoms, this theoretical limit is typically around $146\,\mu\text{K}$.
+
+\subsubsection{Repump Laser}
+
+However, because of off-resonant scattering, atoms are also partly excited into the ${}^{52}\text{P}_{3/2} (F' = 3)$ state, 
+leading to a decay into the $^{52}\text{S}_{1/2} (F = 2)$ state.
+This is problematic, because the cooling light does not interact with the F = 2 state.
+Consequently, an auxiliary "repump" laser beam is used to re-excite $^{52}\text{S}_{1/2} (F = 2) \rightarrow {}^{52}\text{P}_{3/2} (F' = 3)$ (see Fig. \ref{fig:EnergyLevelDiagram}),
+allowing for a decay into the $^{52}\text{S}_{1/2} (F = 3)$ state,
+further continuing the cooling cycle.
+
+
+\newpage
+
+
+
+The following diagram maps all relevant atomic transitions for $^{85}\text{Rb}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/EnergyLevelDiagram.png}
+    \caption{Energy Level Diagram of $^{85}\text{Rb}$. Figure obtained from \cite{MOTmanual}}
+    \label{fig:EnergyLevelDiagram}
+\end{figure}
+
+\section{Experimental Setup}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/MOTaufbau.pdf}
+    \caption{Cool picture of the experimental setup of the MOT. The most relevant components of the experimental setup are labeled.}
+    \label{fig:MOTaufbau}
+\end{figure}
+
+\section{Loading rate}
+In the experiment, a dispenser generates a rubudium (Rb) vapour background, 
+from which the MOT captures its atoms.
+The change in atom count during the trapping process is defined as:
+\begin{equation}
+    \frac{\text{d}N}{\text{d}t} = L(I_{\text{disp}}, \gamma_p) - \alpha N
+    \label{eq:RateEquation}
+\end{equation}
+where $L(I_{\text{disp}}, \gamma_p)$ is the loading rate, which is determined by the dispenser current $I_{\text{disp}}$ and the scattering rate $\gamma_p$ of the atoms, and $\alpha$ is the one-body loss coefficient.
+The one-body loss coefficient characterises the rate of losing a trapped atom due to collision with a hot atom from the background vapour.
+Solving the differential Eq. \eqref{eq:RateEquation}, yields:
+\begin{equation}
+    N(t) = \frac{L(I_{\text{disp}}, \gamma_p)}{\alpha} \left(1 - e^{-\alpha t}\right)
+    \label{eq:LoadingSolution}
+\end{equation}
+The formula is derived in Chapter~\ref{chp:appendix}.
+
+\section{Release and Recapture Idea} \label{chp: Release and Recapture Idea}
+To find out the temperature of the atoms inside the MOT, 
+the so-called "Release and Recapture" method is used.
+Based on the idea, 
+that the velocities of the atoms are correlated to the temperature following a Maxwell-Boltzmann distribution,
+the MOT is turned off for a down time t.
+During this time period, 
+atoms with high velocity exit the trap,
+while low velocity atoms do not.
+Therefore, the higher the temperature of the trapped atoms is,
+the less atoms remain within the MOT after a down time t.
+The formulas describing this process are given in Chapter \ref{chp: Curve Fitting Model and Parameters}.
+ 

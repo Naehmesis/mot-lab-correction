@@ -1,0 +1,298 @@
+\chapter{Results}
+\thispagestyle{empty}
+
+\section{Release and Recapture analysis} \label{chp: Release and Recapture analysis}
+Previous chapter \ref{chp: Release and Recapture Idea} describes the intuitive idea behind the following experiment. \\
+Using the oscilloscope coupled to a photodiode, 
+the fluorescence response of the MOT trap was recorded.
+An example measurement is shown in the following figure.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/Sample_NewFile40.pdf}
+    \caption{(a) The black line shows the recorded fluorescence emitted from the MOT in voltage. The initial fluorescence of the saturated MOT $N(0)$ is indicated by the dashed blue line and measured at 0.380\,V. The fluorescence of the remaining atoms $N(t)$ following a down time of 40\,ms is indicated by the dashed purple line and was 0.229\,V. The background radiation ($B$) is indicated by the dashed gray line and was 0.114\,V. Panel\,(b) shows the Arduino trigger signal controlling the on/off states of the MOT trap.}
+    \label{fig:Sample_NewFile40}
+\end{figure}
+The initial fluorescence response of the saturated MOT is measured in voltage, 
+followed by a down time $t$ where the MOT is turned off. 
+Then, the MOT is turned back on for 30ms to recapture and record the remaining fluorescing atoms. 
+Subsequently, this measurement was repeated for different down times $t$. 
+\\
+\textbf{Removing the Background and Calculating the Ratio} 
+\\
+As can be seen in Fig. \ref{fig:Sample_NewFile40}, 
+a background voltage is present even in the absence of atoms. 
+The background noise is measured when the trapping beams are turned back on, but the trap is still empty. 
+Therefore, this background voltage must be subtracted from each measured voltage to determine the actual pure number of atoms.
+\\
+\textbf{Conversion to Number of Atoms N}
+\\
+After subtracting the background voltage, 
+the actual number of atoms is obtained by multiplying the measured voltage values by a conversion factor. Since the final recapture ratio to be determined is divided by the same proportional constant, these factors cancel each other out. Regardless of whether background-subtracted voltage values or the absolute number of atoms are used, the resulting ratio is identical. The conversion factor is as follows:
+$\zeta (\Delta, \lambda)_{V \rightarrow N} = 9.1877 \cdot 10^5 \text{ atoms/V}$.
+\\
+Table \ref{tab:mot_results} lists the results for the number of atoms $N(0)$ prior to the down time, the remaining atoms $N(t)$ after down time $t$, the background $B$, and their recapture proportion $\frac{N(t)-B}{N(0)-B}$. 
+\\
+To ensure measurement consistency, 
+each measurement was taken with identical initial conditions:
+a trap loading time of 9s to saturate the MOT, followed by the only variable downtime t, then a short recapture time of 30\,ms to measure the remaining atoms within the MOT, and a final constant down time of 200\,ms to empty the MOT before each measurement (see Appendix \ref{chp:Arduino Code} for the Arduino-code controlling the measurement sequences).
+\begin{table}[H]
+  \centering 
+  \begin{tabular}{c c c c c}
+    \toprule
+    Down Time t (\si{ms}) & $N(0)$ & $N(t)$ & $B$ & $\frac{N(t)-B}{N(0)-B}$ \\
+    \midrule
+    3 & $5.6555 \times 10^5$ & $5.6841 \times 10^5$ & $1.1127 \times 10^5$ & $1.0063$ \\
+    3 & $4.8266 \times 10^5$ & $4.8143 \times 10^5$ & $1.1005 \times 10^5$ & $0.9976$ \\
+    5 & $5.2064 \times 10^5$ & $5.1205 \times 10^5$ & $1.0514 \times 10^5$ & $0.9793$ \\
+    5 & $5.8230 \times 10^5$ & $5.7331 \times 10^5$ & $1.0903 \times 10^5$ & $0.9810$ \\
+    8 & $3.3975 \times 10^5$ & $3.3076 \times 10^5$ & $1.0310 \times 10^5$ & $0.9620$ \\
+    8 & $3.4057 \times 10^5$ & $3.3076 \times 10^5$ & $1.0086 \times 10^5$ & $0.9591$ \\
+    10 & $3.4546 \times 10^5$ & $3.3567 \times 10^5$ & $1.0351 \times 10^5$ & $0.9595$ \\
+    10 & $3.4995 \times 10^5$ & $3.3801 \times 10^5$ & $1.0576 \times 10^5$ & $0.9511$ \\
+    15 & $3.4260 \times 10^5$ & $3.2587 \times 10^5$ & $1.0371 \times 10^5$ & $0.9299$ \\
+    15 & $3.4260 \times 10^5$ & $3.2464 \times 10^5$ & $1.0433 \times 10^5$ & $0.9246$ \\
+    20 & $3.5729 \times 10^5$ & $3.3443 \times 10^5$ & $1.0800 \times 10^5$ & $0.9083$ \\
+    20 & $3.6547 \times 10^5$ & $3.3811 \times 10^5$ & $1.0637 \times 10^5$ & $0.8944$ \\
+    25 & $3.3934 \times 10^5$ & $3.0626 \times 10^5$ & $1.0474 \times 10^5$ & $0.8590$ \\
+    25 & $3.4097 \times 10^5$ & $3.0993 \times 10^5$ & $1.0371 \times 10^5$ & $0.8692$ \\
+    30 & $3.6626 \times 10^5$ & $2.9766 \times 10^5$ & $1.0494 \times 10^5$ & $0.7374$ \\
+    30 & $3.6585 \times 10^5$ & $3.0012 \times 10^5$ & $1.0617 \times 10^5$ & $0.7469$ \\
+    35 & $3.4868 \times 10^5$ & $2.5726 \times 10^5$ & $1.0652 \times 10^5$ & $0.6225$ \\
+    35 & $3.4423 \times 10^5$ & $2.4991 \times 10^5$ & $1.0861 \times 10^5$ & $0.5997$ \\
+    38 & $3.5482 \times 10^5$ & $2.3521 \times 10^5$ & $1.0719 \times 10^5$ & $0.5170$ \\
+    38 & $3.5976 \times 10^5$ & $2.3888 \times 10^5$ & $1.0576 \times 10^5$ & $0.5241$ \\
+    40 & $4.0753 \times 10^5$ & $2.5358 \times 10^5$ & $1.0841 \times 10^5$ & $0.4853$ \\
+    40 & $3.9936 \times 10^5$ & $2.4623 \times 10^5$ & $1.0596 \times 10^5$ & $0.4777$ \\
+    42 & $3.5118 \times 10^5$ & $2.1193 \times 10^5$ & $1.0494 \times 10^5$ & $0.4345$ \\
+    42 & $3.4913 \times 10^5$ & $2.1072 \times 10^5$ & $1.0453 \times 10^5$ & $0.4341$ \\
+    45 & $3.3811 \times 10^5$ & $1.9110 \times 10^5$ & $1.0821 \times 10^5$ & $0.3606$ \\
+    45 & $3.4873 \times 10^5$ & $1.9110 \times 10^5$ & $1.0147 \times 10^5$ & $0.3625$ \\
+    50 & $3.6262 \times 10^5$ & $1.7395 \times 10^5$ & $1.0575 \times 10^5$ & $0.2655$ \\
+    50 & $3.6139 \times 10^5$ & $1.7273 \times 10^5$ & $1.0208 \times 10^5$ & $0.2725$ \\
+    55 & $3.3648 \times 10^5$ & $1.4578 \times 10^5$ & $1.0535 \times 10^5$ & $0.1749$ \\
+    55 & $3.3607 \times 10^5$ & $1.4824 \times 10^5$ & $1.0433 \times 10^5$ & $0.1895$ \\
+    60 & $3.9732 \times 10^5$ & $1.4210 \times 10^5$ & $1.0658 \times 10^5$ & $0.1222$ \\
+    60 & $3.8834 \times 10^5$ & $1.3965 \times 10^5$ & $1.0535 \times 10^5$ & $0.1212$ \\
+    70 & $3.7159 \times 10^5$ & $1.1760 \times 10^5$ & $1.0433 \times 10^5$ & $0.0496$ \\
+    70 & $3.7486 \times 10^5$ & $1.2495 \times 10^5$ & $1.0780 \times 10^5$ & $0.0642$ \\
+    80 & $3.7241 \times 10^5$ & $1.1025 \times 10^5$ & $1.0208 \times 10^5$ & $0.0302$ \\
+    80 & $3.6505 \times 10^5$ & $1.0780 \times 10^5$ & $9.7592 \times 10^4$ & $0.0382$ \\
+    95 & $3.8307 \times 10^5$ & $1.1148 \times 10^5$ & $1.0617 \times 10^5$ & $0.0192$ \\
+    95 & $3.7772 \times 10^5$ & $1.1025 \times 10^5$ & $1.0658 \times 10^5$ & $0.0135$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{MOT Release and Recapture Results calculated from the measured voltages.}
+  \label{tab:mot_results}
+\end{table}
+
+\newpage
+
+It is worth mentioning that $N(0)$ and $N(t)$ both include the Background noise and therefore overestimates the true count of trapped atoms.
+Thus, the Background voltage is given in Tab. \ref{tab:mot_results} and converted with the aforementioned conversion factor $\zeta (\Delta, \lambda)_{V \rightarrow N}$.
+The recapture proportion $\frac{N(t)-B}{N(0)-B}$ naturally discards the background noise.
+Since each downtime was measured twice, we calculated the fraction by taking the average of these measurements.
+The averaged results are listed in Tab. \ref{tab:mot_averaged_results}.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{c c}
+    \toprule
+    DownTime (\si{ms}) & Average $\frac{N(t)-B}{N(0)-B}$ \\
+    \midrule
+    3  & 1.0020 \\
+    5  & 0.9802 \\
+    8  & 0.9606 \\
+    10 & 0.9553 \\
+    15 & 0.9273 \\
+    20 & 0.9014 \\
+    25 & 0.8641 \\
+    30 & 0.7422 \\
+    35 & 0.6111 \\
+    38 & 0.5206 \\
+    40 & 0.4815 \\
+    42 & 0.4343 \\
+    45 & 0.3616 \\
+    50 & 0.2690 \\
+    55 & 0.1822 \\
+    60 & 0.1217 \\
+    70 & 0.0569 \\
+    80 & 0.0342 \\
+    95 & 0.0164 \\
+    \bottomrule
+  \end{tabular}
+  \caption{MOT Release and Recapture - Averaged Fraction Results}
+  \label{tab:mot_averaged_results}
+\end{table}
+The data in the table \ref{tab:mot_averaged_results} was used for the graph (Fig. \ref{fig:example_image}) and the fit. 
+
+\newpage
+
+
+\subsection{Curve Fitting Model and Parameters} \label{chp: Curve Fitting Model and Parameters}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1\textwidth]{figures/rlease.png}
+  \caption{Recapture fraction as a function of downtime.}
+  \label{fig:example_image}
+\end{figure}
+
+To extract the characteristic time scale $t_0$ from the background-subtracted and normalized release-recapture fraction $\frac{N(t)-B}{N(0)-B}$, a non-linear least-squares curve fitting is performed. Since the data represents the fraction of atoms remaining in the trap as a function of downtime $t$, the theoretical decay model is formulated as:
+\begin{equation}
+\frac{N(t)-B}{N(0)-B} = 1 - \left[ \operatorname{erf}(\chi) - \frac{2}{\sqrt{\pi}} \chi e^{-\chi^2} \right],
+\end{equation}
+where the dimensionless variable $\chi$ is defined by the downtime $t$ and the characteristic time $t_0$:
+\begin{equation}
+\chi = \frac{t}{t_0}.
+\end{equation}
+
+The primary fitting parameter in this model is:
+\begin{itemize}
+    \item \textbf{$t_0$ (Characteristic Time):} The thermal expansion time scale corresponding to atoms leaving the capture region ($t_0 = R / \alpha$). From the experimental curve fitting, the value is obtained as $t_0 = 0.03608 \pm 0.00030 \text{ s}$.
+\end{itemize}
+
+\newpage
+
+\subsection{Temperature Calculation and Error Propagation}
+Using the fitted characteristic time $t_0$, the absolute temperature $T$ of the magneto-optical trap is evaluated. The relationship between $T$ and $t_0$ is derived from the most probable thermal velocity $\alpha = \sqrt{\frac{2k_B T}{m}}$ and the trap capture radius $R$:
+\begin{equation}
+T = \frac{m R^2}{2 k_B t_0^2}.
+\end{equation}
+
+To compute the temperature $T$, the following physical constants and parameters are used:
+\begin{itemize}
+    \item Mass of $^{87}\text{Rb}$ ($m$): $86.909 \times 1.66054 \times 10^{-27} \text{ kg}$
+    \item Boltzmann constant ($k_B$): $1.380649 \times 10^{-23} \text{ J/K}$
+    \item Fitted characteristic time ($t_0$): $0.03608 \pm 0.00030 \text{ s}$
+\end{itemize}
+
+Depending on the effective trap radius $R$ (typically ranging from $5\text{ mm}$ to $10\text{ mm}$), the calculated temperatures are:
+\begin{enumerate}
+    \item For $R = 5\text{ mm}$ ($0.005\text{ m}$): $T \approx 100.4 \, \mu\text{K}$
+    \item For $R = 7\text{ mm}$ ($0.007\text{ m}$): $T \approx 196.7 \, \mu\text{K}$
+    \item For $R = 10\text{ mm}$ ($0.01\text{ m}$): $T \approx 401.5 \, \mu\text{K}$
+\end{enumerate}
+
+The uncertainty of the temperature measurement is evaluated using standard Gaussian error propagation. The relative error of $T$ is given by:
+\begin{equation}
+\frac{\sigma_T}{T} = \left| \frac{\partial T}{\partial t_0} \right| \frac{\sigma_{t_0}}{T} = 2 \frac{\sigma_{t_0}}{t_0}.
+\end{equation}
+
+Substituting the experimental values:
+\begin{equation}
+\frac{\sigma_T}{T} = 2 \times \frac{0.00030 \text{ s}}{0.03608 \text{ s}} \approx 1.66%.
+\end{equation}
+
+Thus, adopting the standard trap radius $R = 7\text{ mm}$ ($0.007\text{ m}$), the final temperature of the magneto-optical trap is determined to be:
+\begin{equation}
+T = 196.7 \pm 3.3 \, \mu\text{K}.
+\end{equation}
+
+\newpage
+
+\subsection{Discussion and Error Analysis}
+
+\subsubsection{1. Discussion of the Results}
+The temperature of the Magneto-Optical Trap (MOT) was successfully determined using the Release-and-Recapture method. Adopting a standard effective trap radius of $R = 7\,\text{mm}$ ($0.007\,\text{m}$) and utilizing the fitted characteristic time $t_0 = 0.03608 \pm 0.00030\,\text{s}$, the final temperature was evaluated to be:
+\begin{equation}
+    T = 196.7 \pm 3.3\,\mu\text{K}
+\end{equation}
+Comparing this experimental result with the theoretical Doppler limit of rubidium (${}^{87}\text{Rb}$), which is approximately $146\,\mu\text{K}$, the measured temperature is of the correct order of magnitude. The slight elevation above the theoretical limit is typical in standard MOT setups and can be attributed to several practical limitations and environmental factors during the experiment.
+
+\subsubsection{2. Sources of Error and Limitations}
+To rigorously evaluate the accuracy of the measurement, several potential sources of systematic and statistical errors must be considered:
+\begin{itemize}
+    \item \textbf{Uncertainty in the Trap Radius ($R$):} The calculated temperature exhibits a quadratic dependence on the effective trap radius ($T \propto R^2$). As shown in the preliminary estimations, varying $R$ from $5\,\text{mm}$ to $10\,\text{mm}$ yields temperatures ranging from $100.4\,\mu\text{K}$ to $401.5\,\mu\text{K}$. An imprecise definition or measurement of the spatial boundary where atoms can still be recaptured introduces a significant systematic uncertainty.
+    \item \textbf{Fluctuations in Laser Intensity and Frequency:} Minor instabilities in the cooling laser's power or frequency detuning ($\Delta$) directly affect the depth and damping forces of the MOT. Fluctuations during data acquisition can alter the initial atom number $N(0)$ and distort the fluorescence recovery traces.
+    \item \textbf{Magnetic Field Inhomogeneities and Eddy Currents:} When switching off the current to the anti-Helmholtz coils, residual eddy currents in the metallic vacuum chamber or coil mountings can cause a delayed decay of the magnetic field. This transient magnetic field behavior means the atoms do not undergo purely free expansion immediately after the trigger, skewing the recapture dynamics for short expansion times.
+    \item \textbf{Background Gas Collisions:} Collisions between trapped rubidium atoms and background residual gas molecules in the vacuum chamber can cause premature loss of atoms during the free expansion time, leading to an overestimation of the thermal expansion rate and consequently a higher calculated temperature.
+    \item \textbf{Oscilloscope and Detection Noise:} Electrical noise and variations in the photodiode or oscilloscope trigger stability introduce statistical uncertainties into the measured fluorescence signal $N(t)$, which propagates directly into the fitting uncertainty of the characteristic time $t_0$.
+\end{itemize}
+
+\newpage
+
+\section{Loading Rate and Loading Time analysis}\label{chp:Loading Rate and Loading Time analysis}
+
+After fully emptying the MOT, the loading process of the MOT was recorded for 20\,s.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/MOT_Loading_Curve.pdf}
+    \caption{MOT Loading Curve showing the trapped atom count as a function of time. The red dashed line shows the Fit with Eq.~\eqref{eq:LoadingSolution}.}
+    \label{fig:MOT_Loading_Curve}
+\end{figure}
+
+The background voltage $B$ was again subtracted from the measured fluorescence voltages, 
+followed by conversion into the number of atoms with the conversion factor $\zeta (\Delta, \lambda)_{V \rightarrow N}$. 
+Then, the loading curve was fitted with Eq.~\eqref{eq:LoadingSolution} using a non-linear least-squares fit method, 
+yielding a loading rate of $L = (8.05 \pm 0.08)\times 10^4\,\text{atoms/s}$ and a one-body loss coefficient of $\alpha = (0.1919 \pm 0.0026)\,\text{s}^{-1}$, 
+where parameter uncertainties were determined from the covariance matrix of the fit. 
+The maximum number of atoms at steady state is thus determined to be $N_{\text{max}} = \frac{L}{\alpha} = (4.20 \pm 0.02)\times 10^5\,\text{atoms}$.
+
+\newpage
+
+\subsection{Derivation of the MOT Loading Equation}
+\label{chp:appendix}
+\label{sec:appendix_derivation}
+
+To derive the atom number $N(t)$ as a function of time during the loading process, we start from the first-order differential rate equation governing the trap dynamics:
+\begin{equation}
+    \frac{\text{d}N}{\text{d}t} = L(I_{\text{disp}}, \gamma_p) - \alpha N
+\end{equation}
+For conciseness, we denote $L(I_{\text{disp}}, \gamma_p)$ simply as $L$. 
+\\
+Rearranging the differential equation to separate the variables $N$ and $t$ yields:
+\begin{equation}
+    \frac{\text{d}N}{L - \alpha N} = \text{d}t
+\end{equation}
+\\
+Assuming the MOT is switched on at $t = 0$ with no pre-existing trapped atoms, $N(0) = 0$. We integrate both sides from the initial state $(t' = 0, N' = 0)$ to an arbitrary time $t$ with atom number $N(t)$:
+\begin{equation}
+    \int_{0}^{N(t)} \frac{1}{L - \alpha N'} \, \text{d}N' = \int_{0}^{t} \text{d}t'
+\end{equation}
+
+Evaluating the integral on the left side gives:
+\begin{equation}
+    -\frac{1}{\alpha} \left[ \ln(L - \alpha N') \right]_{0}^{N(t)} = t
+\end{equation}
+\begin{equation}
+    -\frac{1}{\alpha} \left( \ln(L - \alpha N(t)) - \ln(L) \right) = t
+\end{equation}
+\\
+Using the logarithmic identity $\ln(a) - \ln(b) = \ln(a/b)$, we combine the terms:
+\begin{equation}
+    -\frac{1}{\alpha} \ln\left( \frac{L - \alpha N(t)}{L} \right) = t
+\end{equation}
+
+Rearranging terms, yields:
+\begin{equation}
+    N(t) = \frac{L}{\alpha} \left( 1 - e^{-\alpha t} \right)
+    \label{eq:LoadingSolutionAppendix}
+\end{equation}
+
+In the limit $t \to \infty$, the atom number approaches the steady-state maximum value:
+\begin{equation}
+    N_{\text{max}} = \lim_{t \to \infty} N(t) = \frac{L}{\alpha}
+\end{equation}
+
+\newpage
+
+
+\section{General decrease of fluorescence}\label{chp:General decrease of fluorescence}
+
+A decrease in the initial atom count $N(0)$ and the corresponding fluorescence $N_{0}(V)$ was observed across successive measurement runs.
+This trend is unexpected, as all measurements presented in Chapter~\ref{chp: Release and Recapture analysis} were conducted under identical initial conditions, including a fixed loading time of $9\,\text{s}$ and a constant down time to completely empty the trap prior to each run.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/MOT_N0_BG_Drift.pdf}
+    \caption{Panel\,(a) shows the drift in the fluorescence signal corresponding to $N(0)$ prior to the variable down time $t$, and Panel\,(b) shows the measured background voltage BG(V).}
+    \label{fig:N_0-Drift}
+\end{figure}
+
+Since the background voltage remains constant, the fluorescence drift cannot be simply attributed to a fault of the measurement device.
+The most pronounced change in $N_{0}(V)$ occurred during the first five measurement runs (Fig.~\ref{fig:N_0-Drift}).
+A plausible cause for this drift is that the Rb dispenser had not yet thermally stabilized, gradually increasing the partial pressure and temperature of the background rubidium vapor.
+This higher pressure increases the one-body loss coefficient $\alpha$, which subsequently yields a smaller steady-state atom number in the MOT and accounts for the drop in $N_{0}(V)$.
+

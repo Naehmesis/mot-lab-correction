@@ -1,0 +1,47 @@
+\documentclass[12pt,a4paper]{book}
+
+\usepackage{booktabs}
+\usepackage{siunitx}
+\input{preamble}
+\addbibresource{sources/bibtex.bib}
+
+\begin{document}
+
+\include{frontpage}
+\thispagestyle{empty}
+
+%%% TABLE OF CONTENT
+\pdfbookmark{\contentsname}{Contents}
+\begingroup
+\small
+\makeatletter
+\patchcmd{\l@chapter}{\vskip 1.0em}{\vskip 0.4em}{}{}
+\makeatother
+\tableofcontents
+\endgroup
+\clearpage
+\thispagestyle{empty}
+
+%%% INTRODUCTION
+\include{chapter-01}
+\thispagestyle{empty}
+%%% CHAPTER 02
+\include{chapter-02}
+\thispagestyle{empty}
+
+%%% APPENDIX
+\include{appendix0}
+
+
+
+
+
+
+
+
+
+
+
+\printbibliography
+\end{document}
+
