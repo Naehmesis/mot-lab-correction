@@ -1,0 +1,721 @@
+\begin{appendix}
+
+\chapter{Code} 
+\section{Arduino Code} \label{chp:Arduino Code}
+\thispagestyle{empty}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true]
+void setup() {
+  // Define custom names for the pins (Port B)
+  #define current_enable (1 << PB1) // Pin 9  -> Magnet Coils
+  #define cooling_AOM    (1 << PB2) // Pin 10 -> Cooling Laser
+  #define repump_AOM     (1 << PB3) // Pin 11 -> Repump Laser
+
+  // Set the specified ports as outputs
+  DDRB |= cooling_AOM | current_enable | repump_AOM;
+}
+
+void loop() {
+  // 1. FULL LOADING (Top curve in your drawing)
+  // Turn everything ON to load the MOT to maximum steady-state capacity
+  PORTB |= cooling_AOM | current_enable | repump_AOM;
+  delay(9000); // 
+
+  // 2. RELEASE / DOWN TIME (First drop to zero)
+  // Turn everything OFF to let the atoms freely expand
+  PORTB &= ~(current_enable | cooling_AOM | repump_AOM);
+  delay(42); // 
+
+  // 3. SHORT RECAPTURE PULSE (The small square pulse in your drawing)
+  // Turn everything back ON briefly to measure N(t)
+  PORTB |= cooling_AOM | current_enable | repump_AOM;
+  delay(30); // 
+
+  // 4. EMPTY THE TRAP / RESET (Final drop back to zero)
+  // Turn everything OFF briefly to clear out atoms
+  PORTB &= ~(current_enable | cooling_AOM | repump_AOM);
+  delay(200); // 200ms reset pause
+}
+\end{lstlisting}
+
+
+
+\section{Release and Recapture: $N(0)$, $N(t)$ and B extraction Python script}
+\thispagestyle{empty}
+
+The following python code was used to generate the sample plot Fig. \ref{fig:Sample_NewFile40} and also extract the voltage values for $N(0)$, $N(t)$ and Background B.
+The extracted voltage values were then converted using $\zeta (\Delta, \lambda)_{V \rightarrow N} = 9.1877 \cdot 10^5 \text{ atoms/V}$ resulting in the values presented in Tab. \ref{tab:mot_results}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true]
+
+# -*- coding: utf-8 -*-
+# ==========================================================
+# MOT Release and Recapture Analysis
+# File: MOT_Release_Recapture_Processor.py
+# Topic: Release and Recapture with Dedicated Noise Analysis
+# Target Style applied: Clean, multi-panel publication format
+# ==========================================================
+
+import csv
+import os
+import glob
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+
+# === File Information & Settings ==========================
+PDF_MAIN_FILENAME  = 'MOT_Release_Recapture_MainPlots.pdf'
+PDF_NOISE_FILENAME = 'MOT_Release_Recapture_NoisePlots.pdf'
+CSV_FILENAME       = 'MOT_Release_Recapture_Results.csv'
+SAMPLE_FILE_TARGET = 40  # The specific file to output as a sample (.eps/.pdf)
+
+# Mapping of file numbers to nominal down time in ms
+NOMINAL_DOWNTIMES = {
+    3: 5, 4: 5, 5: 3, 6: 3, 7: 40, 8: 40, 9: 60, 10: 60,
+    11: 95, 12: 95, 13: 80, 14: 80, 15: 70, 16: 70, 17: 50, 18: 50,
+    19: 30, 20: 30, 21: 20, 22: 20, 23: 10, 24: 10, 25: 8, 26: 8,
+    27: 25, 28: 25, 29: 15, 30: 15, 31: 35, 32: 35, 33: 45, 34: 45,
+    35: 55, 36: 55, 37: 38, 38: 38, 39: 42, 40: 42
+}
+
+TRIGGER_THRESHOLD = 2.5  # Voltage threshold for Arduino trigger (CH2)
+ZOOM_WINDOW_MS = (-8.0, 2.0)  # Time window for the noise zoom plot
+
+# ============================================================
+# Figure Setup & Plotting Defaults
+# ============================================================
+cm = 1 / 2.54
+
+plt.rcdefaults()
+plt.rcParams["font.family"] = "sans-serif"
+plt.rcParams["figure.dpi"] = 300
+plt.rcParams["xtick.direction"] = "in"
+plt.rcParams["ytick.direction"] = "in"
+plt.rcParams["xtick.top"] = True
+plt.rcParams["ytick.right"] = True
+
+# ============================================================
+# Main Processing Loop
+# ============================================================
+def process_mot_data():
+    results = []
+    
+    # Identify and sort all NewFile*.csv files
+    files = glob.glob('NewFile*.csv')
+    
+    def extract_num(f):
+        digits = ''.join(filter(str.isdigit, os.path.basename(f)))
+        return int(digits) if digits else -1
+        
+    files.sort(key=extract_num)
+
+    if not files:
+        print("No 'NewFile*.csv' files found in the current directory.")
+        return
+
+    sample_fig_main = None
+    sample_fig_noise = None
+    
+    with PdfPages(PDF_MAIN_FILENAME) as pdf_main, PdfPages(PDF_NOISE_FILENAME) as pdf_noise:
+        for filepath in files:
+            filename = os.path.basename(filepath)
+            file_num = extract_num(filename)
+            
+            if file_num == -1:
+                continue
+                
+            nominal_dt = NOMINAL_DOWNTIMES.get(file_num, 'Unknown')
+            ch1_raw, ch2_raw = [], []
+            
+            # --- Data Loading ---
+            try:
+                with open(filepath, 'r', encoding='utf-8') as f:
+                    reader = csv.reader(f)
+                    next(reader)  # Skip Header 1
+                    header2 = next(reader)
+                    start_val = float(header2[2])
+                    inc_val = float(header2[3])
+
+                    for row in reader:
+                        if len(row) >= 2 and row[0].strip() and row[1].strip():
+                            ch1_raw.append(float(row[0]))
+                            ch2_raw.append(float(row[1]))
+            except Exception as e:
+                print(f"Skipping {filename}: {e}")
+                continue
+
+            ch1_np = np.array(ch1_raw)
+            ch2_np = np.array(ch2_raw)
+            time_ms = (start_val + np.arange(len(ch1_np)) * inc_val) * 1000
+
+            # --- 1. Robust Edge Detection via Trigger Logic (CH2) ---
+            ch2_high = ch2_np > TRIGGER_THRESHOLD
+            drops = np.where(ch2_high[:-1] & ~ch2_high[1:])[0]
+            jumps = np.where(~ch2_high[:-1] & ch2_high[1:])[0]
+
+            idx_drop = idx_jump = idx_drop2 = idx_jump2 = None
+
+            for d in drops:
+                # BUGFIX for NewFile5: Ignore any fake measurement dips in the first 100ms
+                if file_num == 5 and (time_ms[d] - time_ms[0]) < 100.0:
+                    continue
+                
+                valid_jumps = jumps[jumps > d]
+                if len(valid_jumps) == 0:
+                    continue
+                
+                j = valid_jumps[0]
+                dt_ms = time_ms[j] - time_ms[d]
+                
+                # Ensure the downtime isn't just a microsecond glitch
+                if dt_ms > 1.5:  
+                    idx_drop = d
+                    idx_jump = j
+                    
+                    # Find drop2 and jump2 (for the empty trap background loading)
+                    valid_drops2 = drops[drops > j]
+                    if len(valid_drops2) > 0:
+                        idx_drop2 = valid_drops2[0]
+                        valid_jumps2 = jumps[jumps > idx_drop2]
+                        if len(valid_jumps2) > 0:
+                            idx_jump2 = valid_jumps2[0]
+                    break # Found the true first valid sequence, exit loop
+
+            if idx_drop is None or idx_jump is None:
+                print(f"Trigger sequence missing or invalid in {filename}, skipping.")
+                continue
+
+            # Sync time so that t=0 is exactly at the first trigger drop
+            sync_time_ms = time_ms - time_ms[idx_drop]
+            measured_dt = sync_time_ms[idx_jump] - sync_time_ms[idx_drop]
+
+            # --- 2. Extract N_0 (Steady State) & Absolute Noise Error ---
+            start_n0 = max(0, idx_drop - int(5.0 / (inc_val * 1000)))
+            end_n0 = max(0, idx_drop - int(0.5 / (inc_val * 1000)))
+            
+            if start_n0 < end_n0:
+                window_n0 = ch1_np[start_n0:end_n0]
+            else:
+                window_n0 = ch1_np[max(0, idx_drop-20):idx_drop]
+                
+            v_steady = np.mean(window_n0)
+            v_steady_dev = np.max(np.abs(window_n0 - v_steady))
+
+            # --- 3. Extract N(t) (Recapture Peak) & Absolute Noise Error ---
+            if idx_drop2 is not None:
+                window_rec = ch1_np[idx_jump:idx_drop2]
+            else:
+                window_rec = ch1_np[idx_jump:min(len(ch1_np), idx_jump+int(35/(inc_val*1000)))]
+            
+            peak_idx = 0
+            if len(window_rec) >= 3:
+                smoothed_window = np.convolve(window_rec, np.ones(3)/3.0, mode='valid')
+                v_recapture = np.max(smoothed_window)
+                peak_idx = np.argmax(smoothed_window) + 1
+            else:
+                v_recapture = np.max(window_rec) if len(window_rec) > 0 else 0
+                peak_idx = np.argmax(window_rec) if len(window_rec) > 0 else 0
+                
+            # Noise for N(t) calculated over a 1ms window around the peak
+            start_nt = max(0, peak_idx - int(0.5 / (inc_val * 1000)))
+            end_nt = min(len(window_rec), peak_idx + int(0.5 / (inc_val * 1000)))
+            window_nt = window_rec[start_nt:end_nt]
+            v_recapture_mean = np.mean(window_nt) if len(window_nt) > 0 else 0
+            v_recapture_dev = np.max(np.abs(window_nt - v_recapture_mean)) if len(window_nt) > 0 else 0
+
+            # --- 4. Extract BG (Background) & Absolute Noise Error ---
+            if idx_jump2 is not None:
+                start_bg = idx_jump2 + int(1.0 / (inc_val * 1000))
+                end_bg = min(idx_jump2 + int(10.0 / (inc_val * 1000)), len(ch1_np))
+                if start_bg < end_bg:
+                    window_bg = ch1_np[start_bg:end_bg]
+                else:
+                    window_bg = ch1_np[idx_jump2:len(ch1_np)]
+            else:
+                window_bg = ch1_np[idx_drop:idx_jump]
+                
+            v_bg = np.mean(window_bg)
+            v_bg_dev = np.max(np.abs(window_bg - v_bg))
+            
+            # --- Average Noise Calculation ---
+            avg_noise = (v_steady_dev + v_recapture_dev + v_bg_dev) / 3.0
+
+            # Append results
+            results.append([filename, nominal_dt, round(measured_dt, 2), 
+                            round(v_steady, 5), round(v_steady_dev, 6), 
+                            round(v_recapture, 5), round(v_recapture_dev, 6),
+                            round(v_bg, 5), round(v_bg_dev, 6)])
+                            
+            print(f"Processed {filename} | Measured DT: {measured_dt:.1f}ms")
+            print(f"  -> Avg Noise  : ±{avg_noise:.2e} V")
+            print(f"     * N_0 Noise: ±{v_steady_dev:.2e} V")
+            print(f"     * N(t) Noise: ±{v_recapture_dev:.2e} V")
+            print(f"     * BG Noise : ±{v_bg_dev:.2e} V\n")
+
+            # ============================================================
+            # FIGURE 1: MAIN PUBLICATION PLOT (2 Panels, More Square)
+            # ============================================================
+            fig_main, (ax_main, ax_trig) = plt.subplots(
+                2, 1, 
+                figsize=(12 * cm, 10 * cm), 
+                sharex=True,
+                gridspec_kw={'height_ratios': [1.5, 1]}
+            )
+            plt.subplots_adjust(left=0.18, bottom=0.15, right=0.95, top=0.95, hspace=0.10)
+
+            # --- Panel (a): Photodiode Data ---
+            ax_main.plot(sync_time_ms, ch1_np, color='k', linewidth=1.2)
+            
+            ax_main.axhline(v_recapture, color='purple', linestyle='--', linewidth=1)
+            ax_main.axhline(v_steady, color='#1f77b4', linestyle='--', linewidth=1)
+            ax_main.axhline(v_bg, color='gray', linestyle='--', linewidth=1)
+
+            ax_main.set_xlim(-50, min(sync_time_ms[-1], 400))
+            ax_main.set_ylabel('Fluorescence (V)')
+            
+            # Apply dynamic headroom so data doesn't overlap text
+            ch1_max = np.max(ch1_np)
+            y_headroom = ch1_max * 0.25 
+            ax_main.set_ylim(-0.02, ch1_max + y_headroom)
+            
+            ax_main.text(0.03, 0.85, "(a)", transform=ax_main.transAxes, fontweight='bold', fontsize=11)
+            
+            # --- Panel (b): Arduino Trigger Data ---
+            ax_trig.plot(sync_time_ms, ch2_np, color='#ff7f0e', linewidth=1.5)
+            ax_trig.axhline(0, color='k', linestyle=':', linewidth=0.7)
+            
+            ax_trig.set_xlabel('Time (ms)')
+            ax_trig.set_ylabel('Trigger (V)')
+            
+            # Apply fixed headroom for 5V logic
+            ax_trig.set_ylim(-0.5, 8.1)
+            ax_trig.text(0.03, 0.80, "(b)", transform=ax_trig.transAxes, fontweight='bold', fontsize=11)
+            
+            fig_main.align_ylabels((ax_main, ax_trig))
+            pdf_main.savefig(fig_main)
+
+            # ============================================================
+            # FIGURE 2: DEDICATED NOISE PLOT (1 Panel)
+            # ============================================================
+            fig_noise, ax_noise = plt.subplots(figsize=(10 * cm, 8 * cm))
+            plt.subplots_adjust(left=0.20, bottom=0.18, right=0.95, top=0.90)
+            
+            zoom_mask = (sync_time_ms >= ZOOM_WINDOW_MS[0]) & (sync_time_ms <= ZOOM_WINDOW_MS[1])
+            ax_noise.plot(sync_time_ms[zoom_mask], ch1_np[zoom_mask], color='k', linewidth=1.2)
+            
+            # Highlight measurement window
+            ax_noise.axvspan(sync_time_ms[start_n0], sync_time_ms[end_n0], color='#1f77b4', alpha=0.1)
+            ax_noise.axhline(v_steady, color='#1f77b4', linestyle='--', linewidth=1.5)
+            
+            # Error Band (Absolute Max Deviation)
+            ax_noise.fill_between(
+                sync_time_ms[zoom_mask], 
+                v_steady - v_steady_dev, 
+                v_steady + v_steady_dev, 
+                color='red', alpha=0.25
+            )
+
+            ax_noise.set_xlim(ZOOM_WINDOW_MS)
+            
+            # Scale Y axis based on actual noise amplitude
+            y_margin = max(v_steady_dev * 2.5, 0.02)
+            ax_noise.set_ylim(v_steady - y_margin, v_steady + y_margin)
+            
+            ax_noise.set_xlabel('Time relative to release (ms)')
+            ax_noise.set_ylabel('Fluorescence (V)')
+            ax_noise.set_title(f'Steady-State Noise | {filename}', fontsize=9)
+
+            pdf_noise.savefig(fig_noise)
+
+            # --- Extract Sample Files (File 40) ---
+            if file_num == SAMPLE_FILE_TARGET or (filepath == files[-1] and sample_fig_main is None):
+                fig_main.savefig(f"Sample_File{file_num}_Main.eps", format="eps")
+                fig_main.savefig(f"Sample_File{file_num}_Main.pdf", format="pdf")
+                
+                fig_noise.savefig(f"Sample_File{file_num}_Noise.eps", format="eps")
+                fig_noise.savefig(f"Sample_File{file_num}_Noise.pdf", format="pdf")
+                
+                sample_fig_main = fig_main
+                sample_fig_noise = fig_noise
+            else:
+                plt.close(fig_main)
+                plt.close(fig_noise)
+
+    # --- Save to CSV ---
+    with open(CSV_FILENAME, 'w', newline='', encoding='utf-8') as f:
+        writer = csv.writer(f)
+        writer.writerow(['Filename', 'Nominal_DownTime_ms', 'Measured_DownTime_ms', 
+                         'N_0_V', 'N_0_Noise_MaxDev_V', 
+                         'N_t_V', 'N_t_Noise_MaxDev_V', 
+                         'BG_V', 'BG_Noise_MaxDev_V'])
+        writer.writerows(results)
+
+    print(f"Success!")
+    print(f"-> Main Plots PDF saved to : {PDF_MAIN_FILENAME}")
+    print(f"-> Noise Plots PDF saved to: {PDF_NOISE_FILENAME}")
+    print(f"-> Results CSV saved to    : {CSV_FILENAME}")
+
+    # ============================================================
+    # SHOW SAMPLE PLOTS
+    # ============================================================
+    if sample_fig_main and sample_fig_noise:
+        plt.show()
+
+if __name__ == '__main__':
+    process_mot_data()
+
+\end{lstlisting}
+
+
+\section{Release and Recapture: Plot and Fraction Fitting Python Code}
+
+Following python code was used to generate the plot (Fig. \ref{fig:example_image}) in Chapter \ref{chp: Curve Fitting Model and Parameters}:
+\begin{lstlisting}[style=PythonStyle]
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy.optimize import curve_fit
+from scipy.special import erf
+
+raw_data = [
+    (3, 1.0020),
+    (5, 0.9802),
+    (8, 0.9606),
+    (10, 0.9553),
+    (15, 0.9273),
+    (20, 0.9014),
+    (25, 0.8641),
+    (30, 0.7422),
+    (35, 0.6111),
+    (38, 0.5206),
+    (40, 0.4815),
+    (42, 0.4343),
+    (45, 0.3616),
+    (50, 0.2690),
+    (55, 0.1822),
+    (60, 0.1217),
+    (70, 0.0569),
+    (80, 0.0342),
+    (95, 0.0164),
+]
+
+df = pd.DataFrame(raw_data, columns=["DownTime_ms", "Fraction"])
+df["t"] = df["DownTime_ms"] * 1e-3  
+t_data = df["t"].values
+f_data = df["Fraction"].values
+
+
+def decay_recapture_model(t, t0):
+    chi = t / t0
+    chi = np.where(chi == 0, 1e-9, chi)
+
+    term = erf(chi) - (2.0 / np.sqrt(np.pi)) * chi * np.exp(-(chi**2))
+    return 1.0 - term  
+
+
+p0 = [0.035]
+popt, pcov = curve_fit(decay_recapture_model, t_data, f_data, p0=p0)
+
+t0_fit = popt[0]
+t0_err = np.sqrt(pcov[0, 0])
+
+print("=== 수정된 Release-Recapture 피팅 결과 ===")
+print(f"Characteristic Time (t0) = {t0_fit:.5f} s ± {t0_err:.5f} s")
+
+t_smooth = np.linspace(0, max(t_data), 200)
+f_smooth = decay_recapture_model(t_smooth, *popt)
+
+plt.figure(figsize=(9, 6))
+plt.scatter(
+    t_data,
+    f_data,
+    color="tab:blue",
+    s=30,
+    zorder=3,
+    label="Averaged Data $\\frac{N(t)-B}{N(0)-B}$",
+)
+plt.plot(
+    t_smooth,
+    f_smooth,
+    color="tab:orange",
+    linewidth=2.5,
+    label=f"Fit Curve ($t_0$ = {t0_fit:.4f} s)",
+)
+
+plt.title("MOT Release and Recapture Fitting (Corrected)", fontsize=14)
+plt.xlabel("Off time $t$ (s)", fontsize=12)
+plt.ylabel(r"Recapture Fraction $\frac{N(t)-B}{N(0)-B}$", fontsize=12)
+plt.grid(True, linestyle="--", alpha=0.6)
+plt.legend(fontsize=11, loc="upper right")
+plt.tight_layout()
+plt.savefig('release.png', dpi=300, bbox_inches='tight')
+plt.show()
+\end{lstlisting}
+
+
+
+\section{Python script for the MOT loading Rate analysis}
+The plot Fig. \ref{fig:MOT_Loading_Curve} and Fit in chapter \ref{chp:Loading Rate and Loading Time analysis} was performed with the following python script:
+
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true]
+# -*- coding: utf-8 -*-
+# ==========================================================
+# MOT Loading Curve Analysis
+# File: MOT_Loading_Fit.py
+# Topic: Convert to Atom Number and fit to loading rate model with errors
+# ==========================================================
+
+import csv
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+
+# === Settings =============================================
+FILE_NAME = 'NewFile2.csv'
+OUTPUT_NAME = 'MOT_Loading_Curve'
+
+V_BACKGROUND = 0.114         # V
+ATOM_CONVERSION = 9.1877e5   # Atoms / V
+
+# ============================================================
+# Figure Setup & Plotting Defaults
+# ============================================================
+cm = 1 / 2.54
+
+plt.rcdefaults()
+plt.rcParams["font.family"] = "sans-serif"
+plt.rcParams["figure.dpi"] = 300
+plt.rcParams["xtick.direction"] = "in"
+plt.rcParams["ytick.direction"] = "in"
+plt.rcParams["xtick.top"] = True
+plt.rcParams["ytick.right"] = True
+
+def parse_custom_csv(filepath):
+    """Custom parser for the oscilloscope CSV format with 2 header lines."""
+    with open(filepath, 'r') as f:
+        reader = csv.reader(f)
+        header1 = [x.strip() for x in next(reader) if x.strip()]
+        header2 = [x.strip() for x in next(reader) if x.strip()]
+        
+        num_channels = len([col for col in header1 if col.startswith('CH')])
+        start_val = float(header2[num_channels])
+        inc_val = float(header2[num_channels + 1])
+        
+        data = [[] for _ in range(num_channels)]
+        for row in reader:
+            if not row or not row[0].strip():
+                continue
+            for i in range(num_channels):
+                if i < len(row) and row[i].strip():
+                    data[i].append(float(row[i]))
+                    
+    time_ms = (start_val + np.arange(len(data[0])) * inc_val) * 1000
+    return time_ms, data
+
+def loading_model(t, L, alpha):
+    """
+    MOT Loading equation: N(t) = (L / alpha) * (1 - exp(-alpha * t))
+    """
+    return (L / alpha) * (1 - np.exp(-alpha * t))
+
+def process_loading_curve():
+    # --- 1. Load Data ---
+    try:
+        t_ms, data = parse_custom_csv(FILE_NAME)
+        ch1_raw = np.array(data[0])
+    except FileNotFoundError:
+        print(f"Error: Could not find '{FILE_NAME}'.")
+        return
+
+    # --- 2. Filter Time Window (0 to 20000 ms) ---
+    mask = (t_ms >= 0) & (t_ms <= 20000)
+    t_fit_ms = t_ms[mask]
+    ch1_fit = ch1_raw[mask]
+
+    t_sec = t_fit_ms / 1000.0 
+    
+    # --- 3. Physics Conversions ---
+    n_atoms = (ch1_fit - V_BACKGROUND) * ATOM_CONVERSION
+
+    # --- 4. Curve Fitting with Errors ---
+    n_max_guess = np.max(n_atoms)
+    alpha_guess = 0.2 
+    L_guess = n_max_guess * alpha_guess
+    
+    # pcov is the covariance matrix
+    popt, pcov = curve_fit(loading_model, t_sec, n_atoms, p0=[L_guess, alpha_guess])
+    L_opt, alpha_opt = popt
+    
+    # 1-Sigma errors are the square root of the diagonal of the covariance matrix
+    L_err, alpha_err = np.sqrt(np.diag(pcov))
+    
+    # Error Propagation for derived parameter N_max = L / alpha
+    # We must include the off-diagonal covariance term because L and alpha are often correlated
+    N_max = L_opt / alpha_opt
+    cov_L_alpha = pcov[0, 1]
+    
+    # Partial derivatives
+    dN_dL = 1.0 / alpha_opt
+    dN_dalpha = -L_opt / (alpha_opt**2)
+    
+    # Variance of N_max using the full propagation of uncertainty formula
+    N_max_var = (dN_dL**2 * pcov[0, 0]) + (dN_dalpha**2 * pcov[1, 1]) + (2 * dN_dL * dN_dalpha * cov_L_alpha)
+    N_max_err = np.sqrt(N_max_var)
+    
+    n_fit = loading_model(t_sec, *popt)
+    
+    print("\n=== MOT Loading Fit Results ===")
+    print(f"Loading Rate (L)       : ({L_opt:.2e} ± {L_err:.2e}) atoms/s")
+    print(f"Loss Coefficient (alpha): ({alpha_opt:.4f} ± {alpha_err:.4f}) s^-1")
+    print(f"Steady State N_max      : ({N_max:.2e} ± {N_max_err:.2e}) atoms")
+    print("===============================\n")
+
+    # --- 5. Plotting ---
+    fig, ax = plt.subplots(figsize=(12 * cm, 9 * cm))
+    plt.subplots_adjust(left=0.18, bottom=0.18, right=0.95, top=0.92)
+
+    scale_factor = 1e5
+    
+    ax.plot(t_sec, n_atoms / scale_factor, color='k', linewidth=1.5, alpha=0.8, label='Measured Data')
+    
+    # Updated fit label with errors
+    fit_label = (r'Fit: $N(t) = \frac{L}{\alpha}(1 - e^{-\alpha t})$' + '\n' +
+                 rf'$L = ({L_opt/1e4:.2f} \pm {L_err/1e4:.2f}) \times 10^4$ s$^{{-1}}$' + '\n' +
+                 rf'$\alpha = {alpha_opt:.3f} \pm {alpha_err:.3f}$ s$^{{-1}}$')
+                 
+    ax.plot(t_sec, n_fit / scale_factor, color='#d62728', linestyle='--', linewidth=1.8, label=fit_label)
+
+    ax.set_xlabel('Time (s)')
+    ax.set_ylabel(r'Atom Number $N$ ($\times 10^5$)')
+    ax.set_xlim(0, 20)
+    
+    y_max = np.max(n_atoms) / scale_factor
+    ax.set_ylim(-0.2, y_max * 1.4)
+
+    #ax.legend(loc='upper left', fontsize=8, framealpha=0.9)
+    ax.grid(True, linestyle=':', alpha=0.6)
+
+    # --- 6. Save & Show ---
+    fig.savefig(f"{OUTPUT_NAME}.eps", format="eps")
+    fig.savefig(f"{OUTPUT_NAME}.pdf", format="pdf")
+    
+    print(f"Success! Plot saved to {OUTPUT_NAME}.eps and .pdf")
+    plt.show()
+
+if __name__ == '__main__':
+    process_loading_curve()
+\end{lstlisting}
+
+\section{Python script to analyse the drift of fluorescence}
+For chapter \ref{chp:General decrease of fluorescence} and the plot Fig. \ref{fig:N_0-Drift}, the following python script was used:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true]
+# -*- coding: utf-8 -*-
+# ==========================================================
+# MOT N_0 and BG Drift Analysis
+# File: MOT_N0_BG_Drift_Plotter.py
+# Topic: Baseline N_0 and BG drift with identical raw y-axis limits
+# Target Style applied: Clean, multi-panel publication format
+# ==========================================================
+
+import csv
+import numpy as np
+import matplotlib.pyplot as plt
+
+# === Settings =============================================
+CSV_FILENAME = 'MOT_Release_Recapture_Results.csv'
+OUTPUT_NAME  = 'MOT_N0_BG_Drift'
+
+# ============================================================
+# Figure Setup & Plotting Defaults
+# ============================================================
+cm = 1 / 2.54
+
+plt.rcdefaults()
+plt.rcParams["font.family"] = "sans-serif"
+plt.rcParams["figure.dpi"] = 300
+plt.rcParams["xtick.direction"] = "in"
+plt.rcParams["ytick.direction"] = "in"
+plt.rcParams["xtick.top"] = True
+plt.rcParams["ytick.right"] = True
+
+def plot_drift():
+    file_nums = []
+    n0_vals = []
+    bg_vals = []
+
+    # --- 1. Load Data ---
+    try:
+        with open(CSV_FILENAME, 'r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                fname = row['Filename']
+                digits = ''.join(filter(str.isdigit, fname))
+                if not digits:
+                    continue
+                
+                file_nums.append(int(digits))
+                n0_vals.append(float(row['N_0_V']))
+                bg_vals.append(float(row['BG_V']))
+    except FileNotFoundError:
+        print(f"Error: Could not find '{CSV_FILENAME}'. Run the processing script first.")
+        return
+
+    # Sort data chronologically by file number
+    file_nums = np.array(file_nums)
+    n0_vals = np.array(n0_vals)
+    bg_vals = np.array(bg_vals)
+    
+    sort_idx = np.argsort(file_nums)
+    file_nums = file_nums[sort_idx]
+    n0_vals = n0_vals[sort_idx]
+    bg_vals = bg_vals[sort_idx]
+
+    # --- 2. Calculate Limits for Subplot (a) with Extra Headspace ---
+    y_min_n0, y_max_n0 = np.min(n0_vals), np.max(n0_vals)
+    y_range_n0 = y_max_n0 - y_min_n0
+    shared_ylim = (0, y_max_n0 + 0.80 * y_range_n0)
+
+    # --- 3. Plotting (2 Panels) ---
+    fig, (ax_n0, ax_bg) = plt.subplots(
+        2, 1, 
+        figsize=(12 * cm, 10 * cm), 
+        sharex=True,
+        sharey=True,
+        gridspec_kw={'height_ratios': [1, 1]}
+    )
+    plt.subplots_adjust(left=0.18, bottom=0.15, right=0.95, top=0.95, hspace=0.12)
+
+    # --- Subplot (a): N_0 Drift ---
+    ax_n0.plot(file_nums, n0_vals, '-o', color='k', markersize=4, linewidth=1.2)
+    ax_n0.set_ylabel(r'$N_0$ (V)')
+    ax_n0.set_ylim(shared_ylim)
+
+    ax_n0.text(0.03, 0.82, "(a)", transform=ax_n0.transAxes, fontweight='bold', fontsize=11)
+    ax_n0.grid(True, linestyle=':', alpha=0.6)
+
+    # --- Subplot (b): BG Drift ---
+    ax_bg.plot(file_nums, bg_vals, '-o', color='k', markersize=4, linewidth=1.2)
+    ax_bg.set_xlabel('Measurement Run Index')
+    ax_bg.set_ylabel(r'$BG$ (V)')
+    ax_bg.set_ylim(shared_ylim)  # Set exact same raw numeric ylim as subplot (a)
+
+    ax_bg.text(0.03, 0.82, "(b)", transform=ax_bg.transAxes, fontweight='bold', fontsize=11)
+    ax_bg.grid(True, linestyle=':', alpha=0.6)
+
+    fig.align_ylabels((ax_n0, ax_bg))
+
+    # --- 4. Save & Show ---
+    fig.savefig(f"{OUTPUT_NAME}.eps", format="eps")
+    fig.savefig(f"{OUTPUT_NAME}.pdf", format="pdf")
+    
+    print(f"\nSuccess! Drift plot saved to {OUTPUT_NAME}.eps and .pdf")
+    plt.show()
+
+if __name__ == '__main__':
+    plot_drift()
+\end{lstlisting}
+
+
+\end{appendix}
