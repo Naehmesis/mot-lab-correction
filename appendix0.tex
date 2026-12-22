@@ -247,10 +247,10 @@ def process_mot_data():
                             round(v_bg, 5), round(v_bg_dev, 6)])
                             
             print(f"Processed {filename} | Measured DT: {measured_dt:.1f}ms")
-            print(f"  -> Avg Noise  : ±{avg_noise:.2e} V")
-            print(f"     * N_0 Noise: ±{v_steady_dev:.2e} V")
-            print(f"     * N(t) Noise: ±{v_recapture_dev:.2e} V")
-            print(f"     * BG Noise : ±{v_bg_dev:.2e} V\n")
+            print(f"  -> Avg Noise  : +/-{avg_noise:.2e} V")
+            print(f"     * N_0 Noise: +/-{v_steady_dev:.2e} V")
+            print(f"     * N(t) Noise: +/-{v_recapture_dev:.2e} V")
+            print(f"     * BG Noise : +/-{v_bg_dev:.2e} V\n")
 
             # ============================================================
             # FIGURE 1: MAIN PUBLICATION PLOT (2 Panels, More Square)
@@ -370,7 +370,7 @@ if __name__ == '__main__':
 \section{Release and Recapture: Plot and Fraction Fitting Python Code}
 
 Following python code was used to generate the plot (Fig. \ref{fig:example_image}) in Chapter \ref{chp: Curve Fitting Model and Parameters}:
-\begin{lstlisting}[style=PythonStyle]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true]
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -419,8 +419,8 @@ popt, pcov = curve_fit(decay_recapture_model, t_data, f_data, p0=p0)
 t0_fit = popt[0]
 t0_err = np.sqrt(pcov[0, 0])
 
-print("=== 수정된 Release-Recapture 피팅 결과 ===")
-print(f"Characteristic Time (t0) = {t0_fit:.5f} s ± {t0_err:.5f} s")
+print("=== Release-Recapture Fit Results ===")
+print(f"Characteristic Time (t0) = {t0_fit:.5f} s +/- {t0_err:.5f} s")
 
 t_smooth = np.linspace(0, max(t_data), 200)
 f_smooth = decay_recapture_model(t_smooth, *popt)
@@ -566,9 +566,9 @@ def process_loading_curve():
     n_fit = loading_model(t_sec, *popt)
     
     print("\n=== MOT Loading Fit Results ===")
-    print(f"Loading Rate (L)       : ({L_opt:.2e} ± {L_err:.2e}) atoms/s")
-    print(f"Loss Coefficient (alpha): ({alpha_opt:.4f} ± {alpha_err:.4f}) s^-1")
-    print(f"Steady State N_max      : ({N_max:.2e} ± {N_max_err:.2e}) atoms")
+    print(f"Loading Rate (L)       : ({L_opt:.2e} +/- {L_err:.2e}) atoms/s")
+    print(f"Loss Coefficient (alpha): ({alpha_opt:.4f} +/- {alpha_err:.4f}) s^-1")
+    print(f"Steady State N_max      : ({N_max:.2e} +/- {N_max_err:.2e}) atoms")
     print("===============================\n")
 
     # --- 5. Plotting ---

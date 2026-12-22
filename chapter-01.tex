@@ -11,16 +11,20 @@ For the evaluation of the Release-and-Recapture measurement, it is essential to 
 \end{figure}
 
 A pair of anti-Helmholtz coils creates an inhomogeneous magnetic quadrupole field with a zero-field in the center of the Magneto-optical trap (MOT).
-Because of the magnetic field, a two-level atom with the ground state $J_{\text{g}} = 0$ and excited state $J_{\text{e}} = 1$ splits into 3 Zeeman substates ($m_{\text{J}}=-1,0,1$) for example.
+Because of the magnetic field, the $J_e = 1$ excited state of a model
+$J_g = 0 \rightarrow J_e = 1$ atom splits into three Zeeman substates
+($m_{J_e} = -1, 0, +1$).
 The magnetic field varies linearly with the displacement from the field zero ($\Delta E \propto B(z) = b \cdot z$),
 while the Zeeman shift is also linearly proportional to the field strength.
 Proper circular polarization ($\sigma^+$ / $\sigma^-$) of the laser beams ensures that an atom moving away from the center comes closer to the resonance condition of the counter-propagating laser, addressing the specific $m_{J_e} = \pm 1$ substates.
-Therefore, the atoms experience a position-dependent restoring force combined with a velocity-dependent damping force, given by:
+In addition, the laser frequency $\omega_L$ is tuned slightly below the atomic resonance frequency $\omega_0$ ($\Delta = \omega_L - \omega_0 < 0$).
+From the perspective of an atom moving with velocity $\vecbold{v}$ towards one of the laser beams (with wavevector $\vecbold{k}$), that beam appears blue-shifted closer to resonance as a result of the Doppler effect, shifting the effective detuning by $-\vecbold{k} \cdot \vecbold{v}$ (and $+\vecbold{k} \cdot \vecbold{v}$ for the opposing beam).
+Including the Zeeman shift ($\pm \mu_B g_{J_e} m_{J_e} b z / \hbar$) and saturation parameter $s_0$, the atoms experience a position-dependent restoring force combined with a velocity-dependent damping force, given by:
 
 \begin{equation}
 \begin{aligned}
-    \vecbold{F} = \hbar \frac{\vecbold{k} \Gamma}{2} & \left[ \frac{s_0}{1 + s_0 + \left[ 2 \left( \Delta - \vecbold{k} \cdot \vecbold{v} - \mu_B g_{J_e} m_{J_e} b z \right) / \Gamma \right]^2} \right. \\
-    & \left. - \frac{s_0}{1 + s_0 + \left[ 2 \left( \Delta + \vecbold{k} \cdot \vecbold{v} + \mu_B g_{J_e} m_{J_e} b z \right) / \Gamma \right]^2} \right] \approx -\beta \vecbold{v} - \vecbold{k} z \, ,
+    \vecbold{F} = \hbar \frac{\vecbold{k} \Gamma}{2} & \left[ \frac{s_0}{1 + s_0 + \left[ 2 \left( \Delta - \vecbold{k} \cdot \vecbold{v} - \mu_B g_{J_e} m_{J_e} b z / \hbar \right) / \Gamma \right]^2} \right. \\
+    & \left. - \frac{s_0}{1 + s_0 + \left[ 2 \left( \Delta + \vecbold{k} \cdot \vecbold{v} + \mu_B g_{J_e} m_{J_e} b z / \hbar \right) / \Gamma \right]^2} \right] \approx -\beta \vecbold{v} - \kappa z \, ,
 \end{aligned}
 \end{equation}
 
@@ -28,18 +32,17 @@ This position-dependency of the force is key to trapping the atoms.
 
 \subsection{Cooling Mechanism: Doppler Cooling and Optical Molasses}
 
-While the magnetic field provides the spatial restoring force, the atoms are cooled by six circularly polarized, red-detuned optical molasses beams.
-The laser frequency $\omega_L$ is tuned slightly below the atomic resonance frequency $\omega_0$ ($\Delta = \omega_L - \omega_0 < 0$).
-From the perspective of the atom, it is moving towards one of the laser beams.
-That laser appears blue-shifted closer to resonance from its perspective as a result of the Doppler effect.
-Hence, the laser is red-detuned to drive the $^{52}\text{S}_{1/2} (F = 3) \rightarrow {}^{52}\text{P}_{3/2} (F' = 4)$ cooling transition for $^{85}\text{Rb}$ atoms (see Fig.~\ref{fig:EnergyLevelDiagram}), 
-targeting atoms moving towards the laser.
+While the magnetic field gradient creates the position-dependent Zeeman
+shift that enables trapping, the actual spatial restoring force arises from
+the radiation pressure of the six circularly polarized, red-detuned laser
+beams—which simultaneously cool the atoms via optical molasses.
+For $^{85}\text{Rb}$ atoms, the red-detuned lasers drive the $5\,{}^2\mathrm{S}_{1/2} (F = 3) \rightarrow 5\,{}^2\mathrm{P}_{3/2} (F' = 4)$ cooling transition (see Fig.~\ref{fig:EnergyLevelDiagram}), targeting atoms moving towards each beam.
 A still-standing atom would not absorb this red-detuned light as efficiently.
 
 For a moving atom, the preferentially absorbed photons are always counter-propagating, and then re-emitted and scattered in a random, isotropic direction.
 With each absorption and subsequent spontaneous emission cycle, the atom experiences a momentum kick.
 Over a large number of scattering events, the recoil from the spontaneous emission averages out to zero, while the net force from the directed momentum transfer during absorption acts in the direction of the counter-propagating laser, effectively slowing down the atom.
-This velocity-dependent damping ($\vecbold{F}_{\text{Doppler}} = -\beta \vecbold{v}$) acts viscosely on the atoms, which is why this regime is referred to as optical molasses.
+This velocity-dependent damping ($\vecbold{F}_{\text{Doppler}} = -\beta \vecbold{v}$) acts viscously on the atoms, which is why this regime is referred to as optical molasses.
 The lower bound of the temperature achievable via standard Doppler cooling is the Doppler limit (or Doppler temperature $T_D$), arising from the dynamic equilibrium between laser cooling and the heating caused by photon recoil fluctuations:
 \begin{equation}
     T_D = \frac{\hbar \Gamma}{2 k_B}
@@ -48,11 +51,11 @@ Here, $\hbar$ is the reduced Planck constant, $\Gamma$ is the natural linewidth 
 
 \subsubsection{Repump Laser}
 
-However, because of off-resonant scattering, atoms are also partly excited into the ${}^{52}\text{P}_{3/2} (F' = 3)$ state, 
-leading to a decay into the $^{52}\text{S}_{1/2} (F = 2)$ state.
+However, because of off-resonant scattering, atoms are also partly excited into the $5\,{}^2\mathrm{P}_{3/2} (F' = 3)$ state, 
+leading to a decay into the $5\,{}^2\mathrm{S}_{1/2} (F = 2)$ state.
 This is problematic, because the cooling light does not interact with the F = 2 state.
-Consequently, an auxiliary "repump" laser beam is used to re-excite $^{52}\text{S}_{1/2} (F = 2) \rightarrow {}^{52}\text{P}_{3/2} (F' = 3)$ (see Fig. \ref{fig:EnergyLevelDiagram}),
-allowing for a decay into the $^{52}\text{S}_{1/2} (F = 3)$ state,
+Consequently, an auxiliary "repump" laser beam is used to re-excite $5\,{}^2\mathrm{S}_{1/2} (F = 2) \rightarrow 5\,{}^2\mathrm{P}_{3/2} (F' = 3)$ (see Fig. \ref{fig:EnergyLevelDiagram}),
+allowing for a decay into the $5\,{}^2\mathrm{S}_{1/2} (F = 3)$ state,
 further continuing the cooling cycle.
 
 
@@ -60,7 +63,7 @@ further continuing the cooling cycle.
 
 
 
-The following diagram maps all relevant atomic transitions for $^{85}\text{Rb}$.
+The following diagram shows all relevant atomic transitions for $^{85}\text{Rb}$.
 
 \begin{figure}[H]
     \centering
